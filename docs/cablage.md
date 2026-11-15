@@ -13,8 +13,8 @@
                  10 kΩ G→S ┘                                     │
  ESP32 GND ──────────────────────────────────────────────────────┘  (masse commune !)
 
- Tachy (jaune) ventilo 1 ──┬── GPIO32        Tachy (jaune) ventilo 2 ──┬── GPIO33
-                           └─ 10 kΩ ─ 3,3 V                            └─ 10 kΩ ─ 3,3 V
+ Tachy (jaune) ventilo 1 ──|◀── 1N4148 ──┬── GPIO32     (idem ventilo 2 → GPIO33)
+                    (bague côté ventilo)    └── 10 kΩ ── 3,3 V
 ```
 
 | Signal | GPIO | Notes |
@@ -28,6 +28,10 @@ Points d'attention :
 
 - **MOSFET logic-level obligatoire** (ex. IRLZ44N, AOD4184, IRLB8721) : avec 3,3 V sur la grille,
   un IRF520/IRFZ44N conduit mal et chauffe. Les modules « IRF520 » rouges ne conviennent pas.
+- **Diode 1N4148 sur chaque tachy, bague côté ventilo** : le MOSFET coupe le fil noir, la masse du ventilo
+  flotte vers 12 V pendant les coupures et le jaune peut suivre → la diode empêche le 12 V d'atteindre le GPIO
+  (max 3,6 V), le jaune ne peut que tirer la broche à 0 V.
+- **Module D4184/AOD4184** (VIN+/VIN−/OUT+/OUT−/PWM/GND) : alim sur VIN, ventilo sur OUT, GPIO sur PWM, GND ESP32 sur GND.
 - **Masse commune** entre l'ESP32 et l'alim 12 V.
 - Diode de roue libre (ex. 1N5819) en parallèle de chaque ventilo, cathode côté +12 V, si le module n'en a pas.
 - **RPM indicatifs** : en PWM low-side le ventilo perd sa masse pendant les coupures, le tachy est haché.
