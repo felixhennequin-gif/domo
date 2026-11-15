@@ -37,6 +37,7 @@ scripts/gen-secrets.sh ~/secrets/wifi.txt  # esphome/secrets.yaml (SSID, mdp, cl
 
 scripts/dns-cloudflare.sh                  # A <domaine> → IP Tailscale
 docker compose up -d
+scripts/ha-http-localhost.sh               # HA 2026.x : config HTTP en stockage, pas en YAML
 sudo tailscale set --operator=$USER        # une fois
 scripts/setup-tailscale.sh                 # expose :443 (et ESPHome sur :8447) au tailnet
 ```

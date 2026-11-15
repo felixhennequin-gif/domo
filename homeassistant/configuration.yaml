@@ -10,11 +10,10 @@ homeassistant:
   currency: EUR
   # internal_url / external_url : https://<DOMO_DOMAIN> (réglé dans l'UI)
 
-http:
-  server_host: 127.0.0.1        # jamais exposé sur le LAN : uniquement via Caddy
-  use_x_forwarded_for: true
-  trusted_proxies:
-    - 127.0.0.1
+# HTTP : depuis HA 2026.x, la section `http:` n'est plus lue en YAML. Elle est migrée dans
+# .storage/http et chaque modification doit être confirmée dans l'UI sous 5 min, sinon HA revient
+# à la config par défaut (0.0.0.0:8123). Config attendue : server_host 127.0.0.1,
+# use_x_forwarded_for true, trusted_proxies 127.0.0.1/32 → voir scripts/ha-http-localhost.sh.
 
 # Notifications ntfy (URL complète du topic dans secrets.yaml)
 rest_command:
