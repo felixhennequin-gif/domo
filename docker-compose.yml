@@ -1,0 +1,38 @@
+# Domo — Home Assistant + ESPHome, accessible uniquement via Tailscale.
+# Tout écoute sur 127.0.0.1 ; seul `tailscale serve` expose le port 443 sur l'IP tailnet.
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: domo-homeassistant
+    network_mode: host          # découverte mDNS des appareils ESPHome
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+    volumes:
+      - ./homeassistant:/config
+      - /etc/localtime:/etc/localtime:ro
+
+  esphome:
+    image: ghcr.io/esphome/esphome:stable
+    container_name: domo-esphome
+    network_mode: host
+    restart: unless-stopped
+    command: dashboard --host 127.0.0.1 --port 6052 /config
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      ESPHOME_DASHBOARD_USE_PING: "true"
+    volumes:
+      - ./esphome:/config
+
+  caddy:
+    image: ghcr.io/caddybuilds/caddy-cloudflare:latest
+    container_name: domo-caddy
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      DOMO_DOMAIN: ${DOMO_DOMAIN}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/data:/data
+      - ./caddy/config:/config

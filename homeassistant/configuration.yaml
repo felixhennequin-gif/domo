@@ -1,0 +1,32 @@
+# Home Assistant — config déclarative versionnée (le reste de /config est ignoré par git).
+default_config:
+
+homeassistant:
+  name: Domo
+  country: FR
+  language: fr
+  time_zone: Europe/Paris
+  unit_system: metric
+  currency: EUR
+  # internal_url / external_url : https://<DOMO_DOMAIN> (réglé dans l'UI)
+
+http:
+  server_host: 127.0.0.1        # jamais exposé sur le LAN : uniquement via Caddy
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 127.0.0.1
+
+# Notifications ntfy (URL complète du topic dans secrets.yaml)
+rest_command:
+  ntfy:
+    url: !secret ntfy_url
+    method: POST
+    headers:
+      Title: "{{ title }}"
+      Tags: "{{ tags | default('house') }}"
+      Priority: "{{ priority | default('default') }}"
+    payload: "{{ message }}"
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml

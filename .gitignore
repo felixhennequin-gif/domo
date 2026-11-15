@@ -1,0 +1,22 @@
+# Secrets
+.env
+esphome/secrets.yaml
+homeassistant/secrets.yaml
+
+# Données d'exécution Home Assistant (seule la config déclarative est versionnée)
+homeassistant/*
+!homeassistant/configuration.yaml
+!homeassistant/automations.yaml
+!homeassistant/scripts.yaml
+!homeassistant/scenes.yaml
+!homeassistant/secrets.yaml.example
+
+# Build ESPHome
+esphome/.esphome/
+esphome/.device-builder*
+esphome/**/.pioenvs/
+esphome/**/.piolibdeps/
+
+# Caddy (certificats)
+caddy/data/
+caddy/config/

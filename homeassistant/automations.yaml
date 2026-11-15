@@ -1,0 +1,34 @@
+- id: ventilos_hors_ligne
+  alias: "Ventilos — alerte hors ligne > 10 min"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.ventilos_statut
+      to: ["off", "unavailable"]
+      for: "00:10:00"
+  actions:
+    - action: rest_command.ntfy
+      data:
+        title: "Domo : ventilos hors ligne"
+        message: "L'ESP32 des ventilos ne répond plus depuis 10 min (ils gardent leur dernière vitesse)."
+        tags: "warning,fan"
+        priority: high
+
+- id: ventilos_de_retour
+  alias: "Ventilos — de retour en ligne"
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.ventilos_statut
+      from: ["off", "unavailable"]
+      to: "on"
+      for: "00:01:00"
+  conditions:
+    - condition: template
+      value_template: "{{ (now() - trigger.from_state.last_changed).total_seconds() > 600 }}"
+  actions:
+    - action: rest_command.ntfy
+      data:
+        title: "Domo : ventilos de retour"
+        message: "L'ESP32 des ventilos est de nouveau en ligne."
+        tags: "white_check_mark,fan"

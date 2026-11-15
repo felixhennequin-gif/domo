@@ -1,0 +1,133 @@
+# ESP32 — 2 ventilateurs 3 broches pilotés en PWM via MOSFET (low-side) + tachy.
+# Câblage : docs/cablage.md
+substitutions:
+  name: ventilos
+  friendly_name: Ventilos
+  pin_pwm_1: GPIO25
+  pin_pwm_2: GPIO26
+  pin_tach_1: GPIO32
+  pin_tach_2: GPIO33
+  # 3 broches + MOSFET : 25 kHz = inaudible mais plage de réglage parfois réduite ;
+  # si les ventilos décrochent à bas régime, essayer 100–500 Hz (léger tic audible).
+  pwm_freq: 25000 Hz
+  # En dessous, un ventilo 3 broches cale : la consigne minimale non nulle est remontée à ce seuil.
+  min_power: "0.25"
+  pulses_per_rev: "2"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  project:
+    name: fhennequin.domo-ventilos
+    version: "1.0.0"
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+# Dernière vitesse sauvegardée en flash (failsafe : survit au reboot et à la perte du WiFi/HA)
+preferences:
+  flash_write_interval: 1min
+
+logger:
+
+api:
+  encryption:
+    key: !secret ventilos_api_key
+  # Sans HA, ne pas redémarrer en boucle : les ventilos gardent leur vitesse
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    encryption: {}   # chiffré avec la clé de l'API
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s
+  ap:
+    ssid: "Ventilos Fallback"
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+output:
+  - platform: ledc
+    id: pwm_1
+    pin: ${pin_pwm_1}
+    frequency: ${pwm_freq}
+    min_power: ${min_power}
+    zero_means_zero: true
+  - platform: ledc
+    id: pwm_2
+    pin: ${pin_pwm_2}
+    frequency: ${pwm_freq}
+    min_power: ${min_power}
+    zero_means_zero: true
+
+fan:
+  - platform: speed
+    id: ventilo_1
+    name: "Ventilo 1"
+    output: pwm_1
+    speed_count: 100
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: speed
+    id: ventilo_2
+    name: "Ventilo 2"
+    output: pwm_2
+    speed_count: 100
+    restore_mode: RESTORE_DEFAULT_OFF
+
+sensor:
+  # RPM indicatifs : en PWM low-side, le tachy est haché pendant les coupures.
+  - platform: pulse_counter
+    pin:
+      number: ${pin_tach_1}
+      mode:
+        input: true
+        pullup: true   # + pull-up externe 10 kΩ vers 3,3 V recommandé
+    name: "Ventilo 1 RPM"
+    unit_of_measurement: "RPM"
+    icon: mdi:fan
+    accuracy_decimals: 0
+    internal_filter: 12us
+    update_interval: 10s
+    filters:
+      - lambda: return x / ${pulses_per_rev};
+  - platform: pulse_counter
+    pin:
+      number: ${pin_tach_2}
+      mode:
+        input: true
+        pullup: true
+    name: "Ventilo 2 RPM"
+    unit_of_measurement: "RPM"
+    icon: mdi:fan
+    accuracy_decimals: 0
+    internal_filter: 12us
+    update_interval: 10s
+    filters:
+      - lambda: return x / ${pulses_per_rev};
+  - platform: wifi_signal
+    name: "Signal WiFi"
+    update_interval: 60s
+    entity_category: diagnostic
+  - platform: uptime
+    name: "Uptime"
+    entity_category: diagnostic
+
+binary_sensor:
+  - platform: status
+    name: "Statut"
+
+button:
+  - platform: restart
+    name: "Redémarrer"
+    entity_category: config
+
+text_sensor:
+  - platform: version
+    name: "Version ESPHome"
+    entity_category: diagnostic

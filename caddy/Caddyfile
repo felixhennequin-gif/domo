@@ -1,0 +1,17 @@
+# TLS terminé ici (certificat Let's Encrypt par DNS-01 Cloudflare, aucun port public requis).
+# `tailscale serve --tcp 443 tcp://127.0.0.1:8444` relaie l'IP tailnet:443 vers ce listener.
+{
+	default_bind 127.0.0.1
+	http_port 8180
+	auto_https disable_redirects
+	admin off
+}
+
+{env.DOMO_DOMAIN}:8444 {
+	tls {
+		dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+		resolvers 1.1.1.1
+	}
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8123
+}
