@@ -19,7 +19,7 @@
 
 | Signal | GPIO | Notes |
 |---|---|---|
-| PWM ventilo 1 | 25 | LEDC, 25 kHz par défaut |
+| PWM ventilo 1 | 25 | LEDC, 500 Hz (le PC817 des modules D4184 ne suit pas 25 kHz) |
 | PWM ventilo 2 | 26 | |
 | Tachy ventilo 1 | 32 | pull-up vers **3,3 V** (jamais 12 V : l'ESP32 n'est pas tolérant 5 V) |
 | Tachy ventilo 2 | 33 | |

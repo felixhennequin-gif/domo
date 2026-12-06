@@ -7,9 +7,9 @@ substitutions:
   pin_pwm_2: GPIO26
   pin_tach_1: GPIO32
   pin_tach_2: GPIO33
-  # 3 broches + MOSFET : 25 kHz = inaudible mais plage de réglage parfois réduite ;
-  # si les ventilos décrochent à bas régime, essayer 100–500 Hz (léger tic audible).
-  pwm_freq: 25000 Hz
+  # Modules D4184 = optocoupleur PC817 en entrée : il ne suit pas 25 kHz (sifflement,
+  # réglage tout-ou-rien). 500 Hz = plage de réglage propre, léger tic possible à bas régime.
+  pwm_freq: 500 Hz
   # En dessous, un ventilo 3 broches cale : la consigne minimale non nulle est remontée à ce seuil.
   min_power: "0.25"
   pulses_per_rev: "2"
